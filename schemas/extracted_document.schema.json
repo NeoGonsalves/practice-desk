@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://practice-desk.local/schemas/extracted_document.schema.json",
+  "title": "ExtractedDocument",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "document_id",
+    "firm_id",
+    "client_workspace_id",
+    "document_type",
+    "page_count",
+    "pages",
+    "warnings",
+    "flagged_regions",
+    "needs_review"
+  ],
+  "properties": {
+    "document_id": { "type": "string", "minLength": 1 },
+    "firm_id": { "type": "string", "minLength": 1 },
+    "client_workspace_id": { "type": "string", "minLength": 1 },
+    "document_type": {
+      "type": "string",
+      "enum": ["invoice", "credit_note", "registration", "gst_register", "notice", "agreement", "receiving_log", "unknown"]
+    },
+    "page_count": { "type": "integer", "minimum": 1 },
+    "needs_review": { "type": "boolean" },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ExtractedPage" }
+    },
+    "structured_invoice": {
+      "type": ["object", "null"],
+      "$ref": "#/$defs/StructuredInvoice"
+    },
+    "warnings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/Warning" }
+    },
+    "flagged_regions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/FlaggedRegion" }
+    }
+  },
+  "$defs": {
+    "BoundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x0", "y0", "x1", "y1"],
+      "properties": {
+        "x0": { "type": "number" },
+        "y0": { "type": "number" },
+        "x1": { "type": "number" },
+        "y1": { "type": "number" }
+      }
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["document_id", "page_number", "confidence"],
+      "properties": {
+        "document_id": { "type": "string", "minLength": 1 },
+        "page_number": { "type": "integer", "minimum": 1 },
+        "confidence": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "bbox": { "type": ["object", "null"], "$ref": "#/$defs/BoundingBox" },
+        "crop_path": { "type": ["string", "null"] },
+        "text_anchor": { "type": ["string", "null"] }
+      }
+    },
+    "FieldValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "provenance"],
+      "properties": {
+        "value": { "type": ["string", "null"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "ExtractedPage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["page_number", "pipeline_path", "transcription", "blocks"],
+      "properties": {
+        "page_number": { "type": "integer", "minimum": 1 },
+        "pipeline_path": {
+          "type": "string",
+          "enum": ["text_layer", "ocr", "vision", "failed"]
+        },
+        "transcription": { "type": "string" },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["text", "provenance"],
+            "properties": {
+              "section_heading": { "type": ["string", "null"] },
+              "text": { "type": "string" },
+              "provenance": { "$ref": "#/$defs/Provenance" }
+            }
+          }
+        }
+      }
+    },
+    "LineItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "quantity", "unit_price", "amount", "provenance"],
+      "properties": {
+        "description": { "type": ["string", "null"] },
+        "quantity": { "type": ["string", "null"] },
+        "unit_price": { "type": ["string", "null"] },
+        "amount": { "type": ["string", "null"] },
+        "tax_type": { "type": ["string", "null"], "enum": ["CGST_SGST", "IGST", "NONE", null] },
+        "tax_amount": { "type": ["string", "null"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "StructuredInvoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vendor", "invoice_number", "invoice_date", "currency", "line_items", "displayed_total"],
+      "properties": {
+        "vendor": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "vendor_gstin": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "bill_to": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "manufacturer": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "invoice_number": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "invoice_date": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "original_invoice_ref": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" },
+        "currency": { "type": ["string", "null"] },
+        "line_items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LineItem" }
+        },
+        "computed_subtotal": { "type": ["string", "null"] },
+        "computed_tax_total": { "type": ["string", "null"] },
+        "computed_total": { "type": ["string", "null"] },
+        "displayed_total": { "type": ["object", "null"], "$ref": "#/$defs/FieldValue" }
+      }
+    },
+    "Warning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "severity"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "severity": { "type": "string", "enum": ["info", "warning", "error"] },
+        "provenance": { "type": ["object", "null"], "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "FlaggedRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "status", "provenance"],
+      "properties": {
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["NEEDS_REVIEW"] },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    }
+  }
+}

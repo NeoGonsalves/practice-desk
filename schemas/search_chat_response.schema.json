@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://practice-desk.local/schemas/search_chat_response.schema.json",
+  "title": "SearchChatResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "firm_id",
+    "client_workspace_id",
+    "query",
+    "answer",
+    "found",
+    "citations",
+    "cache_hit",
+    "index_version"
+  ],
+  "properties": {
+    "firm_id": { "type": "string", "minLength": 1 },
+    "client_workspace_id": { "type": "string", "minLength": 1 },
+    "document_filter": { "type": ["string", "null"] },
+    "query": { "type": "string", "minLength": 1 },
+    "answer": { "type": "string", "minLength": 1 },
+    "found": { "type": "boolean" },
+    "cache_hit": { "type": "boolean" },
+    "index_version": { "type": "integer", "minimum": 0 },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "document_id",
+          "filename",
+          "page_number",
+          "passage",
+          "citation_url"
+        ],
+        "properties": {
+          "document_id": { "type": "string", "minLength": 1 },
+          "filename": { "type": "string", "minLength": 1 },
+          "page_number": { "type": "integer", "minimum": 1 },
+          "parent_section": { "type": ["string", "null"] },
+          "passage": { "type": "string" },
+          "surrounding_context": { "type": ["string", "null"] },
+          "citation_url": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
